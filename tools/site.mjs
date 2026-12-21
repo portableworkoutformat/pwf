@@ -32,10 +32,12 @@ cpSync(new URL('SPEC.md', root), at('spec.md'));
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const playIcon = '<svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>';
 const { examples } = JSON.parse(readFileSync(new URL('examples/examples.json', root), 'utf8'));
+let featured;
 const cards = examples.map(({ file, discipline, group }) => {
   const doc = JSON.parse(readFileSync(new URL(`examples/${file}`, root), 'utf8'));
   const { totalSeconds } = expandTimeline(doc);
   const link = `play/#w=z.${deflateRawSync(JSON.stringify(doc), { level: 9 }).toString('base64url')}`;
+  if (file === 'strength-5x5.pwf.json') featured = { link, name: doc.name };
   const level = doc.level && doc.level[0].toUpperCase() + doc.level.slice(1);
   const meta = [totalSeconds ? `${Math.round(totalSeconds / 60)} min` : 'Self-paced', level].filter(Boolean).join(' · ');
   return `<li class="example card" data-group="${escape(group)}">
@@ -50,7 +52,14 @@ const groups = [...new Set(examples.map((e) => e.group))];
 const filters = ['All', ...groups].map((group, i) =>
   `<button type="button" class="chip" aria-pressed="${i === 0}" data-group="${i === 0 ? '' : escape(group)}">${escape(group)}</button>`);
 let home = readFileSync(new URL('site/index.html', root), 'utf8');
-for (const [marker, html] of [['<!-- example filters -->', filters.join('\n        ')], ['<!-- examples -->', cards.join('\n        ')]]) {
+if (!featured) throw new Error('Featured workout missing from examples.json');
+for (const [marker, html] of [
+  ['<!-- featured link -->', featured.link],
+  ['<!-- featured name -->', escape(featured.name)],
+  ['<!-- play icon -->', playIcon],
+  ['<!-- example filters -->', filters.join('\n        ')],
+  ['<!-- examples -->', cards.join('\n        ')],
+]) {
   if (!home.includes(marker)) throw new Error(`site/index.html has no ${marker}`);
   home = home.replace(marker, () => html);
 }
