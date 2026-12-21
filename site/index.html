@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portable Workout Format (PWF): an open format for defining workouts</title>
-  <meta name="description" content="An open format for defining workouts. Build, share and run any workout, from yoga and strength to boxing and running, in any app, by hand or with AI.">
+  <meta name="description" content="Write a workout once and share it as a file or link. Try real workouts in the browser, build your own or explore the open JSON format.">
   <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Portable Workout Format">
   <meta property="og:title" content="Portable Workout Format (PWF)">
-  <meta property="og:description" content="An open format for defining workouts. Build, share and run any workout, from yoga and strength to boxing and running, in any app, by hand or with AI.">
+  <meta property="og:description" content="Write a workout once and share it as a file or link. Try real workouts in the browser, build your own or explore the open JSON format.">
   <meta property="og:url" content="https://portableworkout.org/">
   <meta property="og:image" content="https://portableworkout.org/brand/pwf-social.png">
   <meta property="og:image:width" content="1280">
@@ -22,49 +22,62 @@
   <link rel="icon" href="brand/pwf-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" as="image" href="img/hero.webp" imagesrcset="img/hero-900.webp 900w, img/hero.webp 1800w" imagesizes="100vw">
   <link rel="stylesheet" href="demo/style.css">
   <style>
     html { scroll-behavior: smooth; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    main { max-width: 1040px; }
-    section { margin-top: 4.5rem; scroll-margin-top: 1rem; }
-    h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); letter-spacing: -0.01em; }
+    :root { --page: 72rem; --accent: #bf3c15; }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #ff855f; --accent-text: #21130e; }
+    }
+    main, .masthead { max-width: var(--page); margin: auto; padding-inline: 1.25rem; }
+    main { padding-top: 0; }
+    .site-header { padding: 1rem max(1.25rem, (100% - var(--page)) / 2 + 1.25rem); }
+    .brand { font-size: 1.25rem; letter-spacing: -0.04em; }
+    .brand-name { font-weight: 500; color: var(--muted); font-size: 0.9rem; letter-spacing: normal; margin-left: 0.5rem; }
+    .site-header nav { gap: 1.5rem; font-size: 0.95rem; font-weight: 600; }
+    section { margin-top: 4rem; }
+    h2 { scroll-margin-top: 1rem; font-size: clamp(1.65rem, 3.5vw, 2.25rem); letter-spacing: -0.035em; margin-bottom: 0.35em; }
     .section-lead { font-size: 1.1rem; max-width: 42rem; margin: 0 0 1.5rem; color: var(--muted); }
-
-    .masthead { margin: 0; position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--border); }
-    /* On wide screens the photo keeps to the right, so it isn't scaled up and cropped, and its left edge fades out. */
-    .masthead::before { content: ""; position: absolute; inset: 0 0 0 auto; width: min(100%, 64rem); z-index: -2; background: url("img/hero.webp") center 25% / cover no-repeat; filter: grayscale(1) contrast(1.05); -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); mask-image: linear-gradient(to right, transparent, #000 35%); }
-    .masthead::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 36%, color-mix(in srgb, var(--bg) 50%, transparent) 100%); }
-    @media (max-width: 700px) { .masthead::before { background-image: url("img/hero-900.webp"); } }
-    .masthead-inner { max-width: 1040px; margin: 0 auto; padding: clamp(3rem, 9vw, 6rem) 1rem clamp(2.5rem, 7vw, 4.5rem); }
-    .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-    .lead { font-size: clamp(2.3rem, 6.5vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 1.2rem; max-width: 14ch; }
+    .card { box-shadow: none; padding: 1.35rem; overflow-wrap: anywhere; }
+    .masthead { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4%; padding-block: clamp(2rem, 5vw, 4rem); }
+    .eyebrow, .feature small { display: block; margin: 0 0 1rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+    .lead { font-size: clamp(2.45rem, 5vw, 3.95rem); font-weight: 800; line-height: 1.03; letter-spacing: -0.035em; margin: 0 0 1.25rem; text-wrap: balance; }
     .lead em { font-style: normal; color: var(--accent); }
-    .intro { font-size: clamp(1.1rem, 2.2vw, 1.3rem); max-width: 36rem; margin: 0 0 1.75rem; }
+    .intro { font-size: clamp(1.05rem, 1.65vw, 1.22rem); max-width: 43ch; margin: 0 0 1.75rem; }
     .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-    .cta .button { font-size: 1.05rem; padding: 0.7rem 1.2rem; }
-    .masthead .cta .button:not(.primary) { background: color-mix(in srgb, var(--surface) 85%, transparent); }
-    .disciplines { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 2.25rem 0 0; padding: 0; list-style: none; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
-    .disciplines li { display: inline-flex; align-items: center; gap: 0.4rem; }
-    .disciplines li::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
+    .cta .button { padding: 0.7rem 1.15rem; font-weight: 600; }
+    .feature { position: relative; display: flex; align-items: end; justify-content: space-between; padding: 1.5rem; aspect-ratio: 1.32; border-radius: 1rem; overflow: hidden; isolation: isolate; color: white; background: #24231f; text-decoration: none; font-size: 1.5rem; }
+    .feature img, .feature::before { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: -2; }
+    .feature::before { content: ""; background: linear-gradient(transparent 40%, #000d); z-index: -1; }
+    .feature small { color: white; margin: 0; font-size: 0.7rem; }
+    .feature .nav-icon { width: 3rem; height: 3rem; padding: 0.95rem; color: #221e19; background: white; border-radius: 50%; }
+    .feature:hover .nav-icon { background: #ff855f; }
+    main > section:first-child { border-top: 1px solid var(--border); margin: 0; padding-top: 2.5rem; }
+    @media (max-width: 900px) {
+      .site-header .brand-name { display: none; }
+      .feature { aspect-ratio: 1; }
+    }
+    @media (max-width: 760px) {
+      .masthead { grid-template-columns: 1fr; gap: 1.75rem; }
+      .feature { aspect-ratio: 1.8; padding: 1rem; }
+      .lead { font-size: clamp(2rem, 9.5vw, 3.5rem); max-width: 16ch; }
+      .site-header nav { gap: 0.85rem; }
+      .site-header .jump { display: none; }
+      .masthead .button { padding: 0.65rem 0.8rem; font-size: 0.94rem; }
+    }
+    @media (max-width: 400px) {
+      .site-header .nav-icon { display: none; }
+      .masthead .button { padding-inline: 0.55rem; font-size: 0.875rem; }
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
     .grid .card p { margin: 0 0 0.75rem; }
     .grid .card p:last-child { margin-bottom: 0; }
-    .problem { border-top: 3px solid var(--accent); }
-    .problem h3 { margin-bottom: 0.4rem; }
-    .answer { margin-top: 1rem; padding: 1.5rem; }
-    .answer h3 { font-size: 1.25rem; }
-    .ticks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem 2rem; }
-    .ticks li { position: relative; padding-left: 1.6rem; }
-    .ticks li::before { content: ""; position: absolute; left: 0; top: 0.3em; width: 1rem; height: 1rem; border-radius: 50%; background: var(--rest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.8rem no-repeat; }
-    .ticks strong { display: block; }
-
     .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
     .chip { border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.9rem; }
     .chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
-    .examples { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .examples { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
     .example { display: flex; flex-direction: column; }
     .example[hidden] { display: none; }
     .examples.collapsed .example:nth-child(n+10) { display: none; }
@@ -77,7 +90,7 @@
 
     pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.45; margin: 0; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
 
     .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; counter-reset: step; padding: 0; list-style: none; }
     .steps li { counter-increment: step; }
@@ -104,13 +117,15 @@
     footer { border-top: 1px solid var(--border); margin-top: 5rem; padding-top: 1.5rem; display: grid; gap: 1rem; }
     footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
     footer p { margin: 0; }
-    @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="./"><svg class="brand-mark" viewBox="2 2 60 60" aria-hidden="true"><path d="M16 12H13C10.52 12 8.5 14.02 8.5 16.5V26.5C8.5 29.8 6.5 32 5 32C6.5 32 8.5 34.2 8.5 37.5V47.5C8.5 49.98 10.52 52 13 52H16M48 12H51C53.48 12 55.5 14.02 55.5 16.5V26.5C55.5 29.8 57.5 32 59 32C57.5 32 55.5 34.2 55.5 37.5V47.5C55.5 49.98 53.48 52 51 52H48"/><path class="pulse" d="M16 32.5L22.55 32.5L26.91 18.5L33.45 46.5L39.27 23.6L42.91 32.5L48 32.5"/></svg><span>PWF</span> <span class="brand-name">Portable Workout Format</span></a>
-    <nav>
+    <nav aria-label="Main">
+      <a class="jump" href="#examples">Examples</a>
+      <a class="jump" href="#developers">Developers</a>
       <a href="play/"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>Play</a>
       <a href="build/"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="9" width="6.2" height="5.6" rx="1.3"/><rect x="8.8" y="9" width="6.2" height="5.6" rx="1.3"/><rect x="4.9" y="1.6" width="6.2" height="5.6" rx="1.3"/></svg>Build</a>
       <a href="https://github.com/portableworkoutformat/pwf"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
@@ -118,53 +133,26 @@
   </header>
 
   <section class="masthead" aria-labelledby="top">
-    <div class="masthead-inner">
-      <p class="eyebrow">Portable Workout Format</p>
-      <h1 class="lead" id="top">An open format for <em>defining workouts</em>.</h1>
-      <p class="intro">Write a workout down once, then build on it, share it and run it anywhere. A yoga flow, 5 × 5 squats, boxing rounds or a track session: one small file describes it exactly, and every PWF app plays it the same way.</p>
+    <div>
+      <p class="eyebrow">Portable Workout Format · v0.1 draft</p>
+      <h1 class="lead" id="top">An open format for <em>workouts.</em></h1>
+      <p class="intro">Write a workout once. Share it as a file or a link, and anyone can follow along with the same exercises, rounds and rest times in a PWF player.</p>
       <div class="cta">
-        <a class="button primary" href="#examples">Browse examples</a>
-        <a class="button" href="play/">Open the player</a>
-        <a class="button" href="#ai">Make one with AI</a>
+        <a class="button primary" href="#examples">Browse workouts</a>
+        <a class="button" href="#ai">Create with AI</a>
       </div>
-      <ul class="disciplines" aria-label="Some of the workouts PWF describes">
-        <li>Yoga</li><li>Pilates</li><li>Strength</li><li>HIIT</li><li>Boxing</li><li>Martial arts</li><li>Running</li><li>Cycling</li><li>Rowing</li><li>Swimming</li><li>Mobility</li><li>Group classes</li>
-      </ul>
     </div>
+    <a class="feature" href="<!-- featured link -->">
+      <img src="img/hero.webp" srcset="img/hero-900.webp 900w, img/hero.webp 1800w" sizes="(max-width: 760px) 100vw, 535px" fetchpriority="high" alt="">
+      <span><small>Play featured workout</small><strong><!-- featured name --></strong></span>
+      <!-- play icon -->
+    </a>
   </section>
 
   <main>
-    <section aria-labelledby="why">
-      <h2 id="why">Why a workout format?</h2>
-      <p class="section-lead">Workouts are everywhere: in coaching notes, on gym whiteboards, in forum posts and videos, and now in AI chats. But there’s no standard way to write one down so that an app can run it.</p>
-      <div class="grid">
-        <div class="card problem">
-          <h3>Sharing means retyping</h3>
-          <p class="muted">Post a workout, send it to a friend or answer a question online, and it travels as text or a screenshot. To run it, someone copies it into an app by hand, one exercise and one timer at a time.</p>
-        </div>
-        <div class="card problem">
-          <h3>Every app has its own format</h3>
-          <p class="muted">Coaches rebuild the same session in every app they use, and gyms can’t take their library with them. A workout made in one app can’t be played in another.</p>
-        </div>
-        <div class="card problem">
-          <h3>AI writes workouts nobody can run</h3>
-          <p class="muted">Ask an AI for a workout and you get a wall of text, laid out differently every time. There’s no consistent way to build a workout with AI and then actually do it, with timers and rounds.</p>
-        </div>
-      </div>
-      <div class="card answer">
-        <h3>PWF is one open file for any workout</h3>
-        <ul class="ticks">
-          <li><strong>Precise enough to run</strong>Every timing rule is written down and tested, so a workout plays the same in every app, second for second.</li>
-          <li><strong>Easy to share</strong>A workout is a small file or a link. Post it, send it or attach it, and anyone can open it and press play.</li>
-          <li><strong>Made for people and AI</strong>Readable JSON with plain exercise names, and a guide that teaches AI assistants to write it reliably.</li>
-          <li><strong>Open to everyone</strong>Free to use and build on, developed in the open, and not owned by any one app.</li>
-        </ul>
-      </div>
-    </section>
-
     <section aria-labelledby="examples">
-      <h2 id="examples">Examples</h2>
-      <p class="section-lead">One format for every kind of workout. Press Play to run one in your browser, or open its JSON to see how it’s written.</p>
+      <h2 id="examples">Try a workout</h2>
+      <p class="section-lead">Play any example in your browser or open the JSON to see how it works.</p>
       <div class="filters" role="group" aria-label="Show examples by type">
         <!-- example filters -->
       </div>
@@ -174,13 +162,15 @@
       <p class="more-examples hidden"><button type="button" id="show-all"></button></p>
     </section>
 
-    <section aria-labelledby="what">
-      <h2 id="what">What a PWF workout looks like</h2>
+    <section aria-labelledby="why">
+      <h2 id="why">Why a workout format?</h2>
+      <p class="section-lead">A screenshot tells you what to do, but you still have to set up the timers. A PWF file gives your player the instructions too. You can switch between compatible apps without rebuilding your workout.</p>
+      <h3 id="what">Inside a PWF file</h3>
       <div class="split">
         <div>
           <p>A PWF workout is a JSON file. It says what to do, in what order, and when each step ends: after a time, a number of reps, a distance, some calories, or when you’re done.</p>
           <p>It can also say what to aim for, such as a weight, a pace, a heart rate or a power, and how hard it should feel. Exercises are plain names, so nothing breaks when an app doesn’t know one.</p>
-          <p>This is Tabata: eight rounds of 20 seconds on, 10 off.</p>
+          <p>This Tabata example has eight rounds of burpees with 20 seconds of work and 10 seconds of rest. It skips the final rest, so the timer ends at 3:50.</p>
           <p><a class="button primary" id="play-tabata" href="play/"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>Play this workout</a></p>
         </div>
 <pre id="tabata"><code>{
