@@ -1,3 +1,4 @@
 node_modules/
 _site/
 lib/validator.generated.js
+lib/pwf-validator.generated.mjs

@@ -26,6 +26,9 @@ for (const dir of ['demo', 'lib', 'schema', 'conformance']) {
 }
 cpSync(new URL('examples/', root), at('examples/'), { recursive: true });
 cpSync(new URL('SPEC.md', root), at('spec.md'));
+cpSync(new URL('lib/pwf-validator.generated.mjs', root), at('pwf-validator.mjs'));
+mkdirSync(at('tools/'));
+cpSync(new URL('skills/portable-workout-format/scripts/pwf.mjs', root), at('tools/pwf.mjs'));
 
 // The home page's examples gallery: a card for each workout in
 // examples/examples.json, with a link that opens it in the player.

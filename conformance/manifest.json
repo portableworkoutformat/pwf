@@ -242,6 +242,11 @@
       "description": "A block with rounds: \"max\" needs timed content to know when to stop.",
       "path": "/plan",
       "by": "validator"
+    },
+    {
+      "id": "019-unknown-format",
+      "description": "Optional format labels must still be from the defined list; tri-set is not one of them.",
+      "path": "/plan/format"
     }
   ]
 }

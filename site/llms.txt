@@ -2,12 +2,12 @@
 
 > PWF is an open JSON format for one workout: what to do, in what order and when each step ends, precisely enough that any app can play it with the same timing. AI assistants can write PWF from a plain-language request, change it, and give the person a link that plays it in the browser.
 
-PWF is a draft (version 0.1). Documents need only `pwf`, `name` and `plan`. The schema is strict, so don't invent fields.
+PWF is a draft (version 0.1). Documents require `pwf`, `name` and `plan` at the top level; nested objects have their own required fields. Optional fields must use defined values. The schema is strict, so don't invent fields or format labels.
 
 ## For AI assistants
 
 - [Writing workouts in PWF](https://portableworkout.org/llms-full.txt): everything an assistant needs to write, change, check and share PWF workouts, with worked examples and a checklist. Read this first. It's also at https://portableworkout.org/ai/.
-- Give the person a link that plays the workout: https://portableworkout.org/play/#w= then the compact JSON on one line, with every space inside a string written as %20. No code needed.
+- Give the person a link that plays the workout. If you can run code, check the workout first with the [command-line validator](https://portableworkout.org/tools/pwf.mjs) (`node pwf.mjs link workout.pwf.json` prints the link) or the [browser module](https://portableworkout.org/pwf-validator.mjs), and fix every problem. If you can't, write the link yourself: https://portableworkout.org/play/#w= then the compact JSON on one line, with every space inside a string written as %20. Say you couldn't check it; the player checks it when it opens.
 - [PWF skill](https://portableworkout.org/skill/portable-workout-format.zip): an Agent Skill for Claude and ChatGPT, with a script that checks a workout and builds its play link.
 
 ## Reference

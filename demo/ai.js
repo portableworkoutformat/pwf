@@ -16,16 +16,16 @@ const MAX_LINK = 8000;
 
 export const startPrompt = () =>
   `I’d like to make a workout with the Portable Workout Format. Read ${GUIDE_URL} first, ` +
-  'then ask me what I’d like. When it’s ready, give me a link to play it.';
+  'then ask me what I’d like. When it’s ready, check it and give me a link to play it.';
 
 export const changePrompt = (doc) =>
   `Here’s a workout in the Portable Workout Format. Read ${GUIDE_URL} if you haven’t already, ` +
-  'then help me change it. When we’re done, give me a new link to play it.\n\n' +
+  'then help me change it. When we’re done, check it and give me a new link to play it.\n\n' +
   JSON.stringify(doc);
 
 export const fixPrompt = (problems) =>
   'The PWF player couldn’t open the workout you gave me. It found these problems:\n\n' +
-  `${problems}\n\nPlease fix them and give me a new link.`;
+  `${problems}\n\nPlease fix them, check the workout again and give me a new link.`;
 
 /** The link to open an assistant with this prompt, and whether the prompt fits in it. */
 export function assistantLink(assistant, prompt) {

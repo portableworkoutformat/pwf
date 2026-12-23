@@ -1,0 +1,9 @@
+{
+  "pwf": "0.1",
+  "name": "Unsupported tri-set label",
+  "plan": {
+    "type": "block",
+    "format": "tri-set",
+    "children": [{ "type": "work", "end": { "time": 30 } }]
+  }
+}

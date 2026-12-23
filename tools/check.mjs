@@ -23,6 +23,8 @@ import { documentFromState, stateFromDocument } from '../demo/model.js';
 import { decodeWorkout } from '../demo/share.js';
 import { expandTimeline, followLane } from '../lib/timeline.js';
 import { validateDocument } from '../lib/validate.js';
+import { checkCli } from './check-cli.mjs';
+import { checkBrowser } from './check-browser.mjs';
 
 const root = new URL('../', import.meta.url);
 const load = (rel) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
@@ -198,7 +200,7 @@ try {
     if (!isDeepStrictEqual(await decodeWorkout(data), load(file))) fail(file, 'the player decodes pwf.py\'s link differently');
     linkChecked += 1;
   }
-  // pwf.py check and link reject a document beyond the depth limit, which needs no jsonschema.
+  // The compatibility entry point rejects invalid documents without Python packages.
   for (const command of ['check', 'link']) {
     try {
       execFileSync('python3', [`${skill}/scripts/pwf.py`, command, 'conformance/invalid/007-too-deep.pwf.json'], { cwd: root, stdio: 'pipe' });
@@ -208,10 +210,10 @@ try {
     }
     linkChecked += 1;
   }
-  // The lane rules pwf.py can check without a timeline.
-  for (const file of ['010-loop-on-primary', '015-lanes-in-task', '016-lanes-in-clock']) {
+  // It delegates schema and timeline rules to the same bundled validator.
+  for (const file of ['010-loop-on-primary', '015-lanes-in-task', '016-lanes-in-clock', '011-zero-length-loop', '019-unknown-format']) {
     try {
-      execFileSync('python3', [`${skill}/scripts/pwf.py`, 'check', `conformance/invalid/${file}.pwf.json`], { cwd: root, stdio: 'pipe' });
+      execFileSync('python3', ['-S', `${skill}/scripts/pwf.py`, 'check', `conformance/invalid/${file}.pwf.json`], { cwd: root, stdio: 'pipe' });
       fail('pwf.py check', `accepts conformance/invalid/${file}.pwf.json`);
     } catch (error) {
       if (error.status !== 1) throw error;
@@ -223,7 +225,20 @@ try {
   else fail('pwf.py link', error.message);
 }
 
-const total = manifest.cases.length + manifest.invalid.length + examples.length + guideDocs.length + guideLinks.length + 1 + gallery.length + linkChecked + extraChecks;
+let cliChecked = 0;
+try {
+  cliChecked = await checkCli();
+} catch (error) {
+  fail('standalone validator', error.message);
+}
+let browserChecked = 0;
+try {
+  browserChecked = checkBrowser();
+} catch (error) {
+  fail('browser validator', error.message);
+}
+
+const total = manifest.cases.length + manifest.invalid.length + examples.length + guideDocs.length + guideLinks.length + 1 + gallery.length + linkChecked + extraChecks + cliChecked + browserChecked;
 if (failures.length) {
   for (const f of failures) {
     console.error(`FAIL ${f.id}: ${f.message}`);
