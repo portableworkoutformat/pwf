@@ -22,6 +22,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # `npm run check` rebuilds the skill's validator. The committed copy is what
+      # people get when they install the skill from git, so it has to match.
+      - name: Check the skill's validator is committed and up to date
+        run: |
+          file=skills/portable-workout-format/scripts/pwf.mjs
+          if ! git ls-files --error-unmatch "$file" || ! git diff --exit-code --stat -- "$file"; then
+            echo "::error file=$file::Run npm run build and commit $file."
+            exit 1
+          fi
 
   # Every commit in a pull request needs a Developer Certificate of Origin
   # sign-off (see CONTRIBUTING.md). Dependabot can't sign off, so its pull

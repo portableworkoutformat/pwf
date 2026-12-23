@@ -12,7 +12,7 @@ Thanks for helping shape the Portable Workout Format. PWF is a v0.1 draft, so th
 ## Making a change
 
 1. Fork the repo and create a branch.
-2. Run `npm install`, make your change, then run `npm run check`.
+2. Run `npm install`, make your change, then run `npm run check`. It rebuilds the skill's validator, `skills/portable-workout-format/scripts/pwf.mjs`; if that file changes, commit it too.
 3. If your change affects how a workout plays, add or update a conformance case: a document, its expected timeline and a `manifest.json` entry with a total worked out by hand. See [conformance/README.md](conformance/README.md).
 4. If your change alters a decision, update [DECISIONS.md](DECISIONS.md) in the same pull request.
 5. Sign off every commit (see below), then open a pull request.

@@ -11,6 +11,8 @@
     "precheck": "npm run build",
     "write-timelines": "node tools/check.mjs --write",
     "timeline": "node tools/timeline.mjs",
+    "prevalidate": "npm run build",
+    "validate": "node skills/portable-workout-format/scripts/pwf.mjs check",
     "site": "npm run build && node tools/site.mjs",
     "demo": "npm run site && node tools/serve.mjs"
   },

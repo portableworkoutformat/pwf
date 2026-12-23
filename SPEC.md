@@ -38,9 +38,33 @@ The key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, RECOMMENDED, MAY and
 
 All times are whole seconds. Text fields are plain text unless this specification says they accept CommonMark, and CommonMark fields MUST NOT contain raw HTML.
 
+### Required and optional fields
+
+Required fields MUST be present on the object that defines them. All other defined fields are OPTIONAL unless a conditional rule requires them. An optional object may have required fields of its own: for example, `equipment` may be omitted, but each equipment definition it contains MUST have `name`. A field marked with `?` in an object example is optional. Defaults apply when a field is absent; they do not need to be written into the JSON. A field without a stated default stays absent.
+
+| Object | Required fields | Conditional requirements |
+| --- | --- | --- |
+| Document | `pwf`, `name`, `plan` | `mode` MUST be `group` if the plan contains `stations` |
+| Exercise or equipment definition | `name` | Applies to inline definitions and entries in the document's maps |
+| Exercise node | `type`, `exercise` | `exercise` is an existing key or a definition with `name` |
+| Work, rest or note node | `type` | `end` is optional; without it, the step waits for the athlete |
+| Block node | `type`, `children` (at least one) | `rounds: "max"` requires `end` |
+| Task node | `type` | `children` is optional; `rounds: "max"` requires `end` or `clock`; `end` and `clock` MUST NOT appear together |
+| Stations node | `type`, `children` (at least one) | Every station MUST have a fixed duration |
+| Parallel node | `type`, `children` (1–10 lanes) | `primary`, if present, MUST name an existing lane |
+| End condition or rest specification | Exactly one ending field from section 5.1 | If the object is present, it MUST NOT be empty; a container's `end` requires `time` |
+| Alternative exercise | `exercise` | An existing key or a definition with `name` |
+| Media item | `type`, `url` | `url` MUST use `https` |
+| Author | `name` | `url` is optional |
+| Numeric range | `min`, `max` | `min` MUST be no larger than `max` |
+| Distance | `value`, `unit` | Units and values are constrained by section 5.1 |
+| Quantity with units | `unit` and either `value` or both `min`, `max` | The single value and range forms MUST NOT be combined |
+
+Optional does not mean unrestricted. If an optional field is present, it MUST use its defined type and allowed values. For example, `format` may be omitted, but `"format": "tri-set"` is invalid because that value is not defined. Use `"format": "other"` and describe the style in `name` or `notes` instead.
+
 ## 2. Document
 
-A document is a JSON object (RFC 8259) encoded as UTF-8. Only `pwf`, `name` and `plan` are required. Every optional field has a default given here, so a document with only the required fields can be played.
+A document is a JSON object (RFC 8259) encoded as UTF-8. Only `pwf`, `name` and `plan` are required at the top level. Nested objects have their own required fields (section 1). Optional fields may be omitted; their defaults, where defined, are given here.
 
 | Field | Required | Type | Meaning |
 | --- | --- | --- | --- |
@@ -180,7 +204,7 @@ A rest step's `kind` is `rest` (default), `recovery`, `transition`, `hydrate` or
 | Type | What it does | Fields |
 | --- | --- | --- |
 | `block` | Plays its children in order, guiding the athlete through each one | `children` (required, at least one), `rounds`, `restBetweenRounds`, `skipLastRest`, `end`, `timeCap`, `defaults`, `format` |
-| `task` | A self-paced list the athlete works through against one clock | `children`, `rounds`, `end`, `timeCap`, `clock`, `score`, `defaults`, `format` |
+| `task` | A self-paced list the athlete works through against one clock | `children` (optional), `rounds`, `end`, `timeCap`, `clock`, `score`, `defaults`, `format` |
 
 A `block` tells the athlete what to do now and moves on when each step ends. A `task` shows its whole list and runs a clock while the athlete works through it at their own pace. Straight sets and circuits are blocks. AMRAP, For Time, chippers and the work inside an EMOM minute are tasks.
 
@@ -202,6 +226,8 @@ A `block` tells the athlete what to do now and moves on when each step ends. A `
 `defaults` on a `block` or `task` holds any of `end`, `rest`, `sets`, `target` and `side`. Each applies to every exercise step below the container that doesn't set that field itself. The nearest ancestor wins.
 
 ### 4.6 Formats and display hints
+
+`format` is OPTIONAL on `block`, `task` and `stations` nodes. When present, its value MUST be one of the labels below; custom labels belong in `name` or `notes`. Omitting `format` does not change playback.
 
 `format` names a workout style for display and search: `straight-sets`, `superset`, `giant-set`, `circuit`, `intervals`, `tabata`, `emom`, `amrap`, `for-time`, `chipper`, `ladder`, `pyramid`, `stations`, `flow`, `timebox`, `steady-state` or `other`. A renderer MAY show it but MUST NOT infer behaviour from it: the structure alone decides how a workout plays.
 

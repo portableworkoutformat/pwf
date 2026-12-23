@@ -1,0 +1,2 @@
+# Built by tools/build.mjs and committed so that installs from git include it.
+skills/portable-workout-format/scripts/pwf.mjs linguist-generated=true -diff

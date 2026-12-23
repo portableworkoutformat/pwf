@@ -10,10 +10,37 @@ When someone asks for a workout:
 
 1. **Work out what they want.** If you can't make a sensible choice, ask one or two short questions, usually how long it should be, where they'll train, what equipment they have and their level. Otherwise choose, and say what you assumed.
 2. **Write one PWF document** using the patterns below, with exercises that suit where they'll train (see "Choosing exercises").
-3. **Check it** against "Before you answer". You don't need to run code: the player checks every workout when it opens and lists any problems.
+3. **Check it.** If you can run code, run the validator on it and fix every problem before you share it (see "Validate before sharing"). If you can't, go through "Before you answer" carefully.
 4. **Reply with** two or three lines on the structure and the total time, then the link to play it (see "Playing the workout"). The link holds the whole workout, and the player saves it as a `.pwf.json` file, so give the JSON as well only if they ask for it.
 
-When they ask for a change, change only what they asked for and keep everything else, including names and `id`s. Give a new link and say in one line what changed. If they paste problems from the player, fix exactly those and give a new link.
+When they ask for a change, change only what they asked for and keep everything else, including names and `id`s. Check it again, give a new link and say in one line what changed. If they paste problems from the player, fix exactly those, check it again and give a new link.
+
+## Validate before sharing
+
+If you can run code, you MUST run the validator on the exact document you'll share. It makes the same checks as the player, and also checks that URLs and dates are well formed. Fix every problem it lists and run it again until there are none. If you change the document afterwards, run it again.
+
+**On a command line** with Node.js 22 or later, save the workout to a file and run the PWF skill's script. There's nothing to install:
+
+```sh
+node scripts/pwf.mjs link workout.pwf.json
+```
+
+Without the skill, download https://portableworkout.org/tools/pwf.mjs and run `node pwf.mjs link workout.pwf.json`. It prints a link that plays the workout, or lists each problem with its JSON path and prints no link. `check` instead of `link` only prints `valid`.
+
+**In browser JavaScript**, import the same checks as a module:
+
+```js
+const { validateWorkout, describeProblems } =
+  await import('https://portableworkout.org/pwf-validator.mjs');
+const json = JSON.stringify(workout); // the finished PWF document
+const result = validateWorkout(json);
+if (!result.valid) throw new Error(describeProblems(result.problems));
+const playLink = 'https://portableworkout.org/play/#w=' + encodeURIComponent(json);
+```
+
+Both run locally and don't upload the workout.
+
+**If you can't run code, or can't get the validator,** still give the person a link. Go through "Before you answer", write the link yourself as "Playing the workout" shows, and add one short line saying you couldn't check the workout, so the player will check it when it opens and list any problems to paste back to you. Reading the validator's code or going through the checklist isn't running it, so don't say the workout was validated.
 
 ## Choosing exercises
 
@@ -41,7 +68,19 @@ end        how a step ends: exactly one of time | reps | distance | calories | h
 target     what to aim for: reps, load, rpe, rir, tempo, heartRate, power, pace, speed, cadence, incline, resistance
 ```
 
-Everything is optional except `pwf`, `name` and `plan`. All times are whole seconds. A step with no `end` waits for the person to press Done.
+At the top level, only `pwf`, `name` and `plan` are required. Nested objects have their own requirements:
+
+| Object | Required fields |
+| --- | --- |
+| Every plan node | `type` |
+| Exercise node | Also `exercise`: an existing key or an inline definition |
+| Exercise or equipment definition | `name` |
+| Block or stations node | Also `children`, with at least one node |
+| Parallel node | Also `children`, with 1–10 lanes |
+| Task node | No additional fields always required; `children` is optional |
+| End condition | Exactly one ending field; a container's `end` requires `time` |
+
+Other defined fields are optional unless a conditional rule below requires them. An optional field must still use the allowed type and values when present. All times are whole seconds. A step with no `end` waits for the person to press Done.
 
 ## Patterns
 
@@ -598,7 +637,7 @@ Use clear, common exercise names in the document's language. Leave out `ref`: th
 
 | Field | On | Notes |
 | --- | --- | --- |
-| `children` | both | Required, at least one node |
+| `children` | both | Required on a block (at least one node); optional on a task |
 | `rounds` | both | Total plays, 1 to 1,000, or `"max"`. Default 1 |
 | `restBetweenRounds` | block | Rest between rounds, replacing the round's last rest. One rest, or a list used in turn |
 | `skipLastRest` | block | Drops a rest that would end the block |
@@ -662,7 +701,7 @@ These are the mistakes that make a document invalid or play wrongly:
 - **Exercises as text are keys.** `"exercise": "Push-up"` only works if `"Push-up"` is a key in the `exercises` map. Otherwise write `"exercise": { "name": "Push-up" }`.
 - **Every key resolves.** Equipment and exercise keys must exist in their maps, and `id`s must be unique.
 - **Container `end` is time only.** A block or task can only use `{ "time": n }`.
-- **`format` doesn't change timing.** It's a label. The structure decides how the workout plays.
+- **`format` is optional and uses a fixed list.** Use only a value listed in "Blocks and tasks", or omit it. `tri-set`, `warmup`, `cooldown` and `stretching` are not format values. Use `other` with the style in `name` or `notes`. The structure decides timing; the label does not.
 - **Stations need group mode.** `stations` only in documents with `"mode": "group"`, and every station needs a fixed length.
 - **Lanes.** The primary lane can't have `loop`, a looping lane can't last zero seconds, and `parallel` can't go inside a `task`.
 - **Plain text.** No HTML in any text field.
@@ -673,13 +712,13 @@ These are the mistakes that make a document invalid or play wrongly:
 
 The PWF player at https://portableworkout.org/play/ plays any valid PWF 0.1 workout, following one lane at a time if it has `parallel` lanes. It shows the total time and checks the document first.
 
-Give the person a link that opens the player with the workout in it. Write it yourself, without code: the player's address, then `#w=`, then the document as compact JSON on one line. Leave no spaces between tokens, and write every space inside a string as `%20`. Give it as a Markdown link:
+Give the person a link that opens the player with the workout in it. If you ran the validator, use the link it gave you, exactly as it is. Otherwise write it yourself, without code: the player's address, then `#w=`, then the document as compact JSON on one line. Leave no spaces between tokens, and write every space inside a string as `%20`. Give it as a Markdown link:
 
 ```text
 [Play Quick Tabata](https://portableworkout.org/play/#w={"pwf":"0.1","name":"Quick%20Tabata","plan":{"type":"block","rounds":8,"skipLastRest":true,"children":[{"type":"exercise","exercise":{"name":"Air%20squat"},"end":{"time":20},"rest":{"time":10}}]}})
 ```
 
-When it opens, the player checks the workout and shortens the link in the address bar, so the person can share it. If it finds problems, it lists them and offers to copy them. When the person pastes them back, fix each one and give a new link.
+When it opens, the player checks the workout and shortens the link in the address bar, so the person can share it. If it finds problems, it lists them and offers to copy them. When the person pastes them back, fix each one, check the workout again and give a new link.
 
 The builder at https://portableworkout.org/build/ edits simple workouts by hand.
 

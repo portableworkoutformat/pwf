@@ -81,7 +81,9 @@ All decided on 2026-10-27 unless noted.
 | D37 | Using PWF through AI assistants is the main way in: the website and README lead with it. The AI guide (`llms-full.txt`) and an Agent Skill for Claude and ChatGPT live in the repo next to the spec, and CI validates every workout in the guide | Most people will first meet PWF by asking an AI for a workout. Keeping the guide beside the spec, and testing it, stops it drifting from the format |
 | D38 | A player link carries the whole workout in the URL fragment: `#w=z.` plus the compact JSON, compressed with raw DEFLATE and base64url-encoded. ~~AIs build links with code, never by hand; without code they hand over the JSON to paste~~. Partly superseded by D41 | Fragments never reach a server, so links need no backend and share nothing. Models can't compress or encode reliably in their heads |
 | D39 | The player checks every workout before playing it: the schema, the limits in SPEC.md section 10, and the section 11 rules (D47 added those that need a timeline). It lists problems in plain words that can be pasted back to the AI. Links, pasted text and files are capped at 1 MiB before parsing, and links stop inflating at 1 MiB | Closes the loop when an AI writes an invalid workout, and keeps untrusted input bounded |
-| D41 | A link can also carry the compact JSON itself after `#w=`, with spaces inside strings written as `%20`. AIs write this link without code and give it instead of the JSON, unless the person asks for the JSON. The player shortens it to the `#w=z.` form once it opens. The site's prompts point AIs at `portableworkout.org/ai/`, which serves the guide | Building the compressed link cost an AI several code steps, and one without code couldn't give a link at all. Models write JSON reliably, and the player checks it anyway (D39). A short address reads better in a prompt than `llms-full.txt` |
+| D41 | A link can also carry the compact JSON itself after `#w=`, with spaces inside strings written as `%20`. AIs write this link without code and give it instead of the JSON, unless the person asks for the JSON. The player shortens it to the `#w=z.` form once it opens. The site's prompts point AIs at `portableworkout.org/ai/`, which serves the guide. Partly superseded by D48: an AI that can run code checks the workout first | Building the compressed link cost an AI several code steps, and one without code couldn't give a link at all. Models write JSON reliably, and the player checks it anyway (D39). A short address reads better in a prompt than `llms-full.txt` |
+| D48 | An AI that can run code must check the final JSON with a validator before sharing the workout. The standalone `pwf.mjs` bundles the schema, URI/date-time checks and the player's semantic and timeline validation; `link` prints a link only if there are no problems. An AI that can't run code still writes the link itself (D41), and says it couldn't check the workout. The skill and website distribute the same generated tool, which is committed so that installs from git include it; CI checks it is up to date. Decided 2026-11-10, with the last two rules added 2026-12-23. Partly supersedes D41 | A generated workout used the undefined `tri-set` format, leaving the user to discover it in the player. The old Python link script could also skip schema validation when a package was missing. A self-contained tool removes that fallback and gives AI authors the same checks before delivery. Withholding the link when there is no code to run would leave people with JSON to handle, and the player checks the workout anyway (D39) |
+| D49 | Publish a self-contained client-side ES module at `/pwf-validator.mjs`, exporting `validateWorkout(jsonOrObject)` and `describeProblems`. It bundles the same checks as the command-line tool. The AI guide shows how to run it and build the link; reading its source is not validation. Decided 2026-11-10 | An AI with JavaScript/browser execution can validate without installing Node, a skill or a connector. The module runs locally with no server or workout upload |
 
 ## Limits
 
@@ -91,13 +93,13 @@ These are normative in v0.1. Validators reject documents beyond them, and render
 
 | Limit | Value | Checked by |
 | --- | --- | --- |
-| File size | 1 MiB | Whoever reads the file: the player, the builder and `pwf.py` |
-| Nesting depth | 16 levels | Validator: `lib/validate.js` and `pwf.py` |
-| Nodes | 5,000 | Validator: `lib/validate.js` and `pwf.py` |
+| File size | 1 MiB | Whoever reads the file: the player, the builder and `pwf.mjs` |
+| Nesting depth | 16 levels | Validator: `lib/validate.js`, also bundled in `pwf.mjs` |
+| Nodes | 5,000 | Validator: `lib/validate.js`, also bundled in `pwf.mjs` |
 | `rounds`, `sets`, `rotations` | 1,000 each | Schema |
 | Children per container | 1,000 | Schema |
 | Parallel lanes | 10 | Schema |
-| One pass of the timeline | 24 hours and 100,000 segments | Expander (`lib/timeline.js`), reported by `lib/validate.js`. `pwf.py` doesn't check it |
+| One pass of the timeline | 24 hours and 100,000 segments | Expander (`lib/timeline.js`), reported by `lib/validate.js`; both are bundled in `pwf.mjs` |
 | `name` | 200 characters | Schema |
 | Other text fields | 10,000 characters | Schema |
 | Time values | 0 to 86,400 whole seconds | Schema |
@@ -106,7 +108,7 @@ These are normative in v0.1. Validators reject documents beyond them, and render
 
 ### Rules the schema can't express
 
-`lib/validate.js` checks them all. The skill's `pwf.py` can't check the ones that depend on how long things last, which are zero-length looping lanes and the last rule:
+`lib/validate.js` checks them all. The skill's `pwf.mjs` bundles these same checks, including those that depend on how long things last. `pwf.py` delegates to that tool:
 
 - Only documents with `"mode": "group"` may contain `stations`.
 - Node `id`s are unique, and every exercise key, equipment key and `previews` id resolves.
@@ -120,7 +122,7 @@ These are normative in v0.1. Validators reject documents beyond them, and render
 - The player shows one lane at a time, and a lane that repeats with no fixed length plays one pass. A secondary lane with no fixed length doesn't stop when the node ends: it plays to its end, then waits for Done.
 - The expander stops `rounds: "max"` at 1,000 rounds, so a long block of very short content can't be played even though it's valid.
 - The expander needs fully timed content for fixed-length containers and stations, and applies a block's time cap only when its content is fully timed.
-- `lib/validate.js` explains problems in plain words, with fixes for common mistakes, but its errors have no stable codes yet. The skill's Python script reports the `jsonschema` package's messages. Without that package it skips the schema check and says so, never printing `valid`.
+- `lib/validate.js` explains problems in plain words, with fixes for common mistakes, but its errors have no stable codes yet. The standalone tool uses those same messages. The browser skips URI/date-time format checks; the standalone tool checks them.
 - There is no strict variant of the schema for AI structured output yet.
 - Conformance cases don't yet cover block time caps, notes and previews, `estimate` or documents with `loop`.
 

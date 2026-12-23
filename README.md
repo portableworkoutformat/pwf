@@ -93,14 +93,14 @@ One format for every kind of workout. [Play any of them on the website](https://
 
 Describe a workout in plain words. Your AI writes it in PWF and gives you a link that plays it. Ask for changes as you go.
 
-**[Try with Claude](https://claude.ai/new?q=I%E2%80%99d%20like%20to%20make%20a%20workout%20with%20the%20Portable%20Workout%20Format.%20Read%20https%3A%2F%2Fportableworkout.org%2Fai%2F%20first%2C%20then%20ask%20me%20what%20I%E2%80%99d%20like.%20When%20it%E2%80%99s%20ready%2C%20give%20me%20a%20link%20to%20play%20it.)** · **[Try with ChatGPT](https://chatgpt.com/?q=I%E2%80%99d%20like%20to%20make%20a%20workout%20with%20the%20Portable%20Workout%20Format.%20Read%20https%3A%2F%2Fportableworkout.org%2Fai%2F%20first%2C%20then%20ask%20me%20what%20I%E2%80%99d%20like.%20When%20it%E2%80%99s%20ready%2C%20give%20me%20a%20link%20to%20play%20it.)**
+**[Try with Claude](https://claude.ai/new?q=I%E2%80%99d%20like%20to%20make%20a%20workout%20with%20the%20Portable%20Workout%20Format.%20Read%20https%3A%2F%2Fportableworkout.org%2Fai%2F%20first%2C%20then%20ask%20me%20what%20I%E2%80%99d%20like.%20When%20it%E2%80%99s%20ready%2C%20check%20it%20and%20give%20me%20a%20link%20to%20play%20it.)** · **[Try with ChatGPT](https://chatgpt.com/?q=I%E2%80%99d%20like%20to%20make%20a%20workout%20with%20the%20Portable%20Workout%20Format.%20Read%20https%3A%2F%2Fportableworkout.org%2Fai%2F%20first%2C%20then%20ask%20me%20what%20I%E2%80%99d%20like.%20When%20it%E2%80%99s%20ready%2C%20check%20it%20and%20give%20me%20a%20link%20to%20play%20it.)**
 
 1. **Start a chat.** The links open a new chat with a short prompt that points your assistant at the PWF guide. With any other assistant, paste the prompt below.
 2. **Describe your workout.** How long, what kit, how hard: "30 minutes, kettlebell and a mat, finish with core". Ask for changes as you go.
 3. **Play it.** Your assistant gives you a link that opens the workout in the [PWF player](https://portableworkout.org/play/), with timers, rounds and what's next. Save it as a file to keep or share.
 
 ```text
-I'd like to make a workout with the Portable Workout Format. Read https://portableworkout.org/ai/ first, then ask me what I'd like. When it's ready, give me a link to play it.
+I'd like to make a workout with the Portable Workout Format. Read https://portableworkout.org/ai/ first, then ask me what I'd like. When it's ready, check it and give me a link to play it.
 ```
 
 ### Make your assistant fluent in PWF
@@ -115,6 +115,7 @@ I'd like to make a workout with the Portable Workout Format. Read https://portab
   If your version of Claude Code doesn't know `--marketplace`, add the marketplace first with `/plugin marketplace add portableworkoutformat/pwf`, then run `/plugin install pwf@pwf`.
 
 - **Any AI tool.** Ask it to read [portableworkout.org/ai](https://portableworkout.org/ai/), the guide for AI assistants. Tools that look for [`llms.txt`](https://portableworkout.org/llms.txt) find it there too, and the same guide is at [`llms-full.txt`](https://portableworkout.org/llms-full.txt).
+- **Checked before you get it.** An assistant that can run code checks each workout with the same rules as the player, using the skill's script, the [command-line tool](https://portableworkout.org/tools/pwf.mjs) or the [browser module](https://portableworkout.org/pwf-validator.mjs). One that can't still gives you a link and says it isn't checked. The player checks every workout when it opens.
 - **Coming soon: a PWF connector.** An MCP server that checks workouts and plays them inside the chat.
 
 ## Play and build in your browser
@@ -147,11 +148,11 @@ More questions are answered [on the website](https://portableworkout.org/#faq).
 | `schema/pwf-0.1.schema.json` | JSON Schema (draft 2020-12) for a PWF document, served at its `$id`, https://portableworkout.org/schema/pwf-0.1.schema.json |
 | `conformance/` | Documents with the timelines a player must produce, and documents that must fail validation |
 | `examples/` | Example workouts for the website's gallery, from yoga and Pilates to strength, boxing, running and group classes |
-| `skills/portable-workout-format/` | The Agent Skill: `SKILL.md`, the AI guide (`references/guide.md`, served as `llms-full.txt`) and `scripts/pwf.py` to check workouts and build play links |
+| `skills/portable-workout-format/` | The Agent Skill: `SKILL.md`, the AI guide (`references/guide.md`, served as `llms-full.txt`) and the generated standalone `scripts/pwf.mjs` validator, with `pwf.py` as a compatibility entry point |
 | `site/` | The website's home page, `llms.txt`, and the logo and icons in `site/brand/` |
 | `demo/` | The player and builder |
 | `lib/` | `timeline.js`, the draft expander that turns a document into the timeline one participant sees, and `validate.js`, which checks a document and explains each problem in plain words |
-| `tools/` | `check.mjs` runs the checks, `build.mjs` compiles the schema for the browser, `site.mjs` builds the website, `serve.mjs` serves it, `timeline.mjs` prints a timeline |
+| `tools/` | `check.mjs` runs the checks, `build.mjs` compiles the browser and standalone validators, `validate.mjs` is the standalone tool's source, `site.mjs` builds the website, `serve.mjs` serves it, `timeline.mjs` prints a timeline |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests |
 
 ### Running the checks
@@ -162,6 +163,32 @@ npm run check
 ```
 
 The checks run the conformance suite, and also check that every example workout and every workout in the AI guide is valid and plays, that the skill's script builds links the player opens, and that the browser validator agrees with the schema.
+
+### Validate a workout
+
+In browser JavaScript, import the standalone module and check the final workout object or JSON text:
+
+```js
+const { validateWorkout } = await import('https://portableworkout.org/pwf-validator.mjs');
+const result = validateWorkout(workout);
+// Finalise only if result.valid === true; otherwise fix result.problems and rerun.
+```
+
+The module has no external dependencies or Node-specific APIs. Each problem has a JSON `path` and a `message`. It runs entirely client-side; the workout is not sent to a server. Download the same module to import it locally in another JavaScript runtime. The browser and command-line tools bundle the same checks.
+
+From a source checkout:
+
+```bash
+npm run validate -- workout.pwf.json
+```
+
+This checks required fields, optional field values, references, semantic rules and timeline limits. It prints `valid` only on success and exits nonzero on failure. To validate and build a play link after `npm run build`:
+
+```bash
+node skills/portable-workout-format/scripts/pwf.mjs link workout.pwf.json
+```
+
+The generated script is self-contained: Node.js 22 or later is enough, with no npm or Python packages needed. It is committed with the skill, so every way of installing the skill includes it, and published at `/tools/pwf.mjs`. `check` and `link` accept `-` for JSON on standard input. Failed validation never produces a play link. Both standalone validators run the player's semantic and timeline checks and additionally check URI and date-time formats against the schema.
 
 To print one workout's timeline:
 
